@@ -23,6 +23,14 @@ If the previous session died from an oversized context:
 > lines and task headers with grep, as BRIEF.md says), keep every read small, and do the first unfinished
 > approved task.
 
+## Brick line (leader bricks, optional)
+
+When the lead leads a task with bricks (README.md section 8), add this line to the kickoff or resume prompt:
+
+> Leader bricks: inputs/bricks-task-<NN>.md is the lead's brick board, refreshed every 2 minutes. Read it before
+> anything else and again before each new piece of work, take the lowest-numbered ready brick, and log each step
+> in reports/task-<NN>/BRICKS.md as BRIEF.md says. While any brick is not done, work only on bricks.
+
 ## Idle poll
 
 Use this when the queue is empty, or every remaining task is waiting for approval, and the agent should keep
