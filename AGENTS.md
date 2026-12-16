@@ -76,6 +76,8 @@ who copy the templates into workspaces, and agents, who follow `template/BRIEF.m
   - task IDs, branches, patches and reports: `task-<NN>`, `task-<NN>-fix<M>`, `task-<NN>-review`,
     `out/task-<NN>.patch`, `reports/task-<NN>/`
   - review files: `inputs/review-task-<NN>-<M>.md`
+  - leader bricks (optional): `inputs/bricks-task-<NN>.md`, bricks `B<n>`, `reports/task-<NN>/BRICKS.md` lines
+    `- B<n> start | pass | fail | stuck`
   - the `Status: proposed | approved` line
   - log lines: `RESULT`, `BLOCKED`, `IDLE`, `PLANNED`, `WAITING`
 
@@ -100,6 +102,7 @@ README.md (spec)
 ├── template/TASKS.md     task format and Status rule
 ├── PROMPTS.md            kickoff, resume, idle poll, reviewer
 ├── new-workspace.sh      copies the templates; creates inputs/ reports/ out/ repo/
+├── lead/langfuse_sync.py optional lead-side brick sync; must match README section 8
 └── example/
     ├── EXAMPLE_GENERIC.md       the whole flow, including GOAL.md
     ├── EXAMPLE_AGENT_LAB.md     own BRIEF; builds on README
@@ -121,6 +124,7 @@ or days.
 | `PROMPTS.md` | Prompts the lead pastes: kickoff, resume, idle poll, reviewer |
 | `template/BRIEF.md`, `template/GOAL.md`, `template/TASKS.md` | Copied into every new workspace |
 | `new-workspace.sh` | `new-workspace.sh <workspace-dir> <source-repo> [base-branch]` |
+| `lead/langfuse_sync.py` | Optional lead-side brick sync (README section 8); the agent never runs it |
 | `example/*.md` | Worked walkthroughs |
 | `docs/superpowers/` | Design docs and plans for changes to this repo |
 

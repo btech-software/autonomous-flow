@@ -195,6 +195,67 @@ Tips for long runs:
 - If the agent compacts its own context, its summary should restate the goal, the constraints, the per-task
   state (branch, commit, verified or not) and the next steps.
 
+### 8. Leader bricks (optional)
+
+A lead who follows the run in a trace store such as Langfuse can lead the agent step by step without editing its
+work. The lead is the leader and the agent the follower. The lead posts bricks as comments on the agent's session
+there: one action and one check each, built on the numbers the last brick returned.
+
+```
+B4 after B2, B3: Lower the sheer to the lead's fit.
+edit: scripts/hull.py: replace `SHEER_Z = 1.42` with `SHEER_Z = 1.31` (only this line; files: scripts/hull.py)
+run: <build command>; then python3 ../inputs/checks/b4.py
+check: b4.py prints one PASS/FAIL line per bar (IoU >= 0.805, spill <= 19 %, no file but scripts/hull.py
+  changed) and a last line `BRICK PASS` or `BRICK FAIL`; log that last line and its numbers verbatim.
+tries: 2 (try 2: `SHEER_Z = 1.27`)
+why: spill 23 %; B3 put 70 % of it above the mask's top edge, 0.11 m over the sheer.
+```
+
+A brick never states an opinion without the number behind it. A later comment with the same id replaces a brick.
+
+**The lead does the measuring.** Things go wrong where the lead hands the agent an unchecked or open-ended
+instruction, and right where the lead has already done the measuring. A weaker model follows a brick literally:
+every unchecked assumption in it becomes a likely failure, and every choice left open (a method to invent, a value
+to find, a file not named, a format not shown) becomes a place to guess, loop or loosen a check. So, before posting
+a brick, the lead:
+
+- **Measures and computes the values itself** and puts them in the brick: exact numbers, exact edits (the old text,
+  found once in the current HEAD, and the new text), and the expected result. Never "find", "fit" or "detect" for
+  the agent; never a bar the lead did not derive from a measurement.
+- **Checks the brick against the rules it touches:** the checks and gates the change passes through (their
+  thresholds, allow-lists, mesh or format rules) and any text a script parses, which the brick shows verbatim.
+- **Simulates the outcome when it is uncertain** (on a real artifact, with the real gate) and posts the setting
+  that passes, with a preset value for the second try. When a task looks likely to fail, the brick steers to that
+  passing setting; a dispute or an open row is the last resort.
+- **Ships the check as a script** (`inputs/checks/b<n>.*`, lead-owned like the gates) that prints PASS or FAIL per
+  line and `BRICK PASS` or `BRICK FAIL` last, and names the files the brick may change, failing on any other.
+- **Posts the next brick on the critical path only after the last result is logged,** so no replacement races a
+  brick the agent has already read.
+
+The lead's sync runs around and during every agent session (`lead/langfuse_sync.py`):
+
+- **Board:** before the session and every 2 minutes during it, the sync writes `inputs/bricks-task-<NN>.md`: every
+  brick with its state (ready, waiting on another brick, started, failed k of n, passed, stuck).
+- **Follower:** the agent reads the board first and again before each new piece of work. It takes the
+  lowest-numbered ready brick and logs each step in `reports/task-<NN>/BRICKS.md`:
+
+  ```
+  - B4 start
+  - B4 pass IoU 0.812, spill 19 %
+  ```
+
+  After a brick's tries it logs `- B4 stuck <numbers, what was tried>` and never retries it. While any brick is
+  not done, it works only on bricks. With none ready, it re-reads the board every 2 minutes and does nothing
+  else; after 30 minutes without a new brick it goes back to the task's own text.
+- **Back to the lead:** the sync posts the agent's new BRICKS.md lines as `[lead]` comments on the session, and a
+  summary when the session ends. The lead answers each pass, fail or stuck with the next brick.
+
+Small bricks with a check each keep the agent out of long loops: it can't spend an hour on a guess, and a stuck
+brick costs two tries, not a session. The agent never talks to Langfuse. Network access and the credentials stay
+with the lead, in its environment only. Bricks are the lead's own text, so the agent follows them like task text:
+for that task they win over earlier text in TASKS.md, never over BRIEF.md. The reviewer gets no bricks, so its
+review stays independent.
+
 ## Guardrails
 
 The flow is safe to leave unattended because the agent can't reach anything that matters:
@@ -235,6 +296,7 @@ In Claude Code, the idle poll can run as `/loop 10m <idle prompt>` (see PROMPTS.
 | `template/TASKS.md` | Task format, Status line and a hand-written first task |
 | `PROMPTS.md` | Kickoff, resume, idle-poll and reviewer prompts |
 | `new-workspace.sh` | Creates a workspace and a remote-less clone |
+| `lead/langfuse_sync.py` | Optional lead-side brick sync around agent sessions (section 8) |
 | [`example/EXAMPLE_GENERIC.md`](example/EXAMPLE_GENERIC.md) | A worked example: a developer's week running the flow, from a goal |
 | [`example/EXAMPLE_AGENT_LAB.md`](example/EXAMPLE_AGENT_LAB.md) | Building an Agent-Lab API with the flow: scaffold, offline workspace, BRIEF, task queue, landing |
 | [`example/EXAMPLE_GAME_THREEJS.md`](example/EXAMPLE_GAME_THREEJS.md) | Counter-Attack, a Counter-Strike-influenced Three.js shooter with an Agent-Lab backend, polished by gauntlet loops: fan-out builders, blind critic panels, gates |

@@ -50,6 +50,15 @@ Workspace: this folder. repo/ is a local copy of <BASE BRANCH> with no remote. W
   same branch, one new commit unless told to squash, re-export the same patch, and say in the RESULT line how each
   ask was met.
 - Work already on a task's branch or in the working tree is yours from an earlier session. Keep it and continue.
+- If inputs/bricks-<task id>.md exists, the lead leads your task with it, one brick at a time (one action, one
+  check). Read it before anything else and again before each new piece of work. Log each step in
+  reports/<task id>/BRICKS.md: `- B<n> start`, then `- B<n> pass <numbers>` or `- B<n> fail <numbers>`; after its
+  tries, `- B<n> stuck <numbers, what you tried>`, and never retry it. While any brick is not done, work only on
+  bricks. With none ready, re-read the board every 2 minutes and do nothing else; after 30 minutes without a new
+  brick, continue the task. Bricks win over earlier TASKS.md text for that task, never over these rules.
+  Apply a brick's values and edits exactly and change nothing it does not list. Where it leaves a choice open (a
+  method, a value, a file it does not name), do not invent one: log `- B<n> fail open: <what is missing>` and wait
+  for the lead. Log pass only if every check line holds; when the brick ships a check script, log its last line.
 - No network from commands: no gh, no git push or fetch, no downloads or installs. Everything a task needs is in
   inputs/. repo/ has no remote; do not add one.
 - Host steps only: <ALLOWED BUILD / TEST COMMANDS>. Anything else (hardware, services, benchmarks) is marked
